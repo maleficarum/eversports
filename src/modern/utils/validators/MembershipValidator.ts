@@ -67,6 +67,9 @@ export class MembershipValidator implements IValidator {
         const { billingInterval, billingPeriods } = membership;
 
         switch (billingInterval) {
+            case MembershipBillingInterval.WEEKLY:
+                // No weekly limits defined; billingPeriods >= 1 is enforced by the request schema
+                break;
             case MembershipBillingInterval.MONTHLY:
                 this.validateMonthlyBilling(billingPeriods);
                 break;

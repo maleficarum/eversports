@@ -16,7 +16,7 @@
  * @property {string} state - The current state of the membership ["active" , "canceled" , "suspended"]
  * @property {string} assignedBy - The admin user that assigns this membership to a user
  * @property {string} paymentMethod - The current payment method [ "card", "cash", "transfer"]
- * @property {string} billingInterval - The billing interval [ "monthly" , "yearly" , "bimonthly" ]
+ * @property {string} billingInterval - The billing interval [ "weekly" , "monthly" , "yearly" ]
  * @property {number} billingPeriods - The number of the billing periods for the suscription.
  */
 

@@ -1,5 +1,8 @@
 import { Membership } from '../../src/modern/model/Membership';
+import { MembershipPeriod } from '../../src/modern/model/MembershipPeriod';
 import { HttpErrorHandler } from '../../src/modern/utils/error.handler';
+import { IEntityFactory } from '../../src/modern/utils/factory/IEntityFactory';
+import { ClassRegistry } from '../../src/modern/utils/factory/impl/ClassRegistry';
 import { IValidator } from '../../src/modern/utils/validators/IValidator';
 import { MembershipValidator } from '../../src/modern/utils/validators/MembershipValidator';
 import { loadTestJson } from './helpers/loadTestPayload.helper'
@@ -86,7 +89,39 @@ export const membershipCreationValidatorTestCase = () => {
     });    
   });  
 
-  describe('should fail for invalid billing period', () => {
-    //TODO: Shouln't fail. The implementation is work in progress.
+  describe("Weekly billing interval validation", () => {
+
+    it('should accept the weekly billing interval', () => {
+      const membership = loadTestJson(__dirname, 'weeklyBillingInterval.json');
+
+      expect(membershipValidator.isValid(membership)).toBe(true);
+    });
+
+    it('should calculate validUntil and periods in weeks', () => {
+      const membership = loadTestJson(__dirname, 'weeklyBillingInterval.json');
+      const membershipFactory = ClassRegistry.create<IEntityFactory>("MembershipFactory", undefined);
+      const membershipPeriodFactory = ClassRegistry.create<IEntityFactory>("MembershipPeriodFactory", undefined);
+
+      const created = membershipFactory.createEntity(membership) as Membership;
+      const periods = membershipPeriodFactory.createEntity(created) as MembershipPeriod[];
+
+      expect(created.validUntil).toEqual(new Date("2025-06-15T06:03:01.423Z"));
+      expect(periods).toHaveLength(4);
+      expect(periods[0].end).toEqual(new Date("2025-05-25T06:03:01.423Z"));
+    });
+  });
+
+  describe("Invalid billing interval validation", () => {
+
+    it('should reject an unknown billing interval', () => {
+      const membership = loadTestJson(__dirname, 'invalidBillingInterval.json');
+
+      expect(() => membershipValidator.isValid(membership)).toThrow(
+        expect.objectContaining({
+          message: MembershipValidator.ERROR_MESSAGES.INVALID_BILLING_INTERVAL,
+          statusCode: EXPECTED_HTTP_ERROR_CODE
+        })
+      );
+    });
   });
 };
